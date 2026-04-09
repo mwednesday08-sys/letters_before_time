@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Letters Before Time</title>
+<meta name="description" content="Your private vault of letters sealed until the moment they're meant to arrive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --bg:          #0d0b08;
+  --bg-lift:     #121009;
+  --border:      rgba(210, 185, 140, 0.1);
+  --border-md:   rgba(210, 185, 140, 0.2);
+  --gold:        #c8923a;
+  --gold-dim:    rgba(200, 146, 58, 0.5);
+  --cream:       #ede0c6;
+  --cream-dim:   rgba(237, 224, 198, 0.5);
+  --cream-faint: rgba(237, 224, 198, 0.1);
+  --ink:         #0d0b08;
+  --paper:       #f2ead4;
+  --serif:       'Libre Baskerville', Georgia, serif;
+  --mono:        'Space Mono', 'Courier New', monospace;
+  --nav-h:       60px;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+
+/* Film grain */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.1'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+#nav {
+  height: var(--nav-h);
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center;
+  padding: 0 52px;
+  background: rgba(13, 11, 8, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+#nav.scrolled { background: rgba(10, 8, 6, 0.97); }
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 0.95rem; font-style: italic;
+  color: var(--cream); margin-right: auto;
+}
+.nav-logo strong { font-style: normal; color: var(--gold); font-weight: 700; }
+
+.nav-links { display: flex; align-items: center; }
+.nav-links a {
+  font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 6px 14px;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-links a.active { color: var(--gold); }
+
+.nav-right { display: flex; align-items: center; gap: 8px; }
+
+.nav-user-pill {
+  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--cream-dim);
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+}
+
+.btn-nav-signout {
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 7px 16px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-nav-signout:hover { color: var(--cream); border-color: var(--cream-dim); }
+
+/* Hamburger */
+.hbg {
+  display: none; flex-direction: column; gap: 5px;
+  background: transparent; border: none; padding: 4px;
+}
+.hbg span { display: block; width: 20px; height: 1.5px; background: var(--cream); }
+
+.mobile-nav {
+  display: none; flex-direction: column;
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 98;
+  background: rgba(10, 8, 6, 0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px 24px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav a {
+  font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-nav a:hover { color: var(--cream); }
+.mob-auth { display: flex; gap: 8px; padding-top: 18px; }
+.mob-auth button {
+  flex: 1; padding: 10px;
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-overline { animation: fade-up 0.9s 0.05s ease both; }
+.page-title    { animation: fade-up 0.9s 0.15s ease both; }
+.page-sub      { animation: fade-up 0.9s 0.24s ease both; }
+
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-d1 { transition-delay: 0.12s; }
+.reveal-d2 { transition-delay: 0.24s; }
+.reveal-d3 { transition-delay: 0.36s; }
+
+/* ============================================================
+   SECTION DIVIDER
+   ============================================================ */
+.rule {
+  border: none; height: 1px; margin: 0;
+  background: linear-gradient(90deg, transparent, var(--border-md) 15%, var(--border-md) 85%, transparent);
+}
+
+/* ============================================================
+   SHARED LABELS
+   ============================================================ */
+.s-label {
+  display: block;
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
+}
+.s-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  color: var(--cream); line-height: 1.15;
+}
+.s-title em { font-style: italic; color: var(--gold); }
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-header {
+  padding: 100px 52px 96px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+
+.page-header-rules {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 40px 0;
+}
+.page-header-rules span {
+  display: block; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+}
+
+.page-overline {
+  font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold);
+  display: inline-flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+}
+.page-overline::before, .page-overline::after {
+  content: ''; display: block; height: 1px;
+  width: 36px; background: var(--gold); opacity: 0.5;
+}
+
+.page-title {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 1.06; letter-spacing: -0.015em;
+  color: var(--cream); margin-bottom: 28px;
+}
+.page-title em { font-style: italic; color: var(--gold); }
+
+.page-sub {
+  font-size: 0.85rem; line-height: 1.9;
+  color: var(--cream-dim);
+  max-width: 500px; margin: 0 auto;
+}
+
+/* ============================================================
+   CONTENT WRAP
+   ============================================================ */
+.content-wrap {
+  max-width: 860px; margin: 0 auto;
+  padding: 80px 52px 100px;
+}
+
+.content-section { margin-bottom: 72px; }
+
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.status-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 0; margin-top: 40px;
+  border: 1px solid var(--border-md);
+}
+
+.stat-card {
+  padding: 32px 28px;
+  background: var(--bg-lift);
+  border-right: 1px solid var(--border-md);
+  transition: background 0.2s;
+}
+.stat-card:last-child { border-right: none; }
+.stat-card:hover { background: rgba(20, 16, 9, 0.9); }
+
+.stat-label {
+  font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 14px;
+}
+.stat-value {
+  font-family: var(--serif); font-style: italic;
+  font-size: 2.6rem; line-height: 1; color: var(--cream);
+  margin-bottom: 8px;
+}
+.stat-value.green { color: #7ecb8a; }
+.stat-value.yellow { color: var(--gold); }
+.stat-value.red { color: #c97070; }
+
+.stat-sub {
+  font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+/* ============================================================
+   UPGRADE BANNER
+   ============================================================ */
+.upgrade-banner {
+  border: 1px solid var(--border-md);
+  background: var(--bg-lift);
+  padding: 28px 36px;
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 1px; /* flush with stat-bar border */
+  position: relative;
+}
+.upgrade-banner::before {
+  content: '';
+  position: absolute; top: 0; left: 36px; right: 36px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+.upgrade-banner p {
+  font-size: 0.78rem; line-height: 1.9;
+  color: var(--cream-dim);
+}
+.upgrade-banner strong { color: var(--gold); }
+
+/* ============================================================
+   ACTION ROW
+   ============================================================ */
+.action-row {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-top: 40px; margin-bottom: 56px;
+}
+
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink); background: var(--gold);
+  border: 1px solid var(--gold); padding: 13px 28px;
+  transition: transform 0.15s, opacity 0.15s;
+  display: inline-block;
+}
+.btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.35; pointer-events: none; }
+
+.btn-secondary {
+  font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 13px 28px;
+  transition: color 0.15s, border-color 0.15s, transform 0.15s;
+  display: inline-block;
+}
+.btn-secondary:hover { color: var(--cream); border-color: var(--cream-dim); transform: translateY(-1px); }
+
+/* ============================================================
+   LETTERS LIST
+   ============================================================ */
+.section-heading {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.1rem; color: var(--cream-dim);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.section-heading::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border-md), transparent);
+}
+
+.letters-list { display: flex; flex-direction: column; gap: 0; }
+
+.letter-card {
+  background: var(--bg-lift);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  padding: 24px 28px;
+  transition: background 0.15s;
+}
+.letter-card:last-child { border-bottom: 1px solid var(--border); }
+.letter-card:hover { background: rgba(20, 16, 9, 0.95); }
+
+.letter-card-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 16px;
+  margin-bottom: 10px;
+}
+
+.letter-card-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.letter-card-date {
+  font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold);
+}
+.letter-card-to {
+  font-size: 0.75rem; letter-spacing: 0.04em;
+  color: var(--cream-dim);
+}
+
+.letter-card-excerpt {
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.82rem; line-height: 1.8;
+  color: rgba(237, 224, 198, 0.35);
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 12px; white-space: nowrap; flex-shrink: 0;
+}
+.badge-pending {
+  background: rgba(200, 146, 58, 0.08);
+  border: 1px solid var(--gold-dim); color: var(--gold);
+}
+.badge-delivered {
+  background: rgba(126, 203, 138, 0.08);
+  border: 1px solid rgba(126, 203, 138, 0.35); color: #7ecb8a;
+}
+
+/* ============================================================
+   EMPTY STATE / LOADING
+   ============================================================ */
+.empty-state {
+  text-align: center; padding: 80px 24px;
+  border: 1px solid var(--border); background: var(--bg-lift);
+}
+.empty-state .icon {
+  font-size: 2.2rem; display: block;
+  margin-bottom: 20px; opacity: 0.35;
+}
+.empty-state p {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1rem; color: var(--cream-dim);
+}
+.empty-state a { color: var(--gold); }
+
+.loading-pulse {
+  text-align: center; padding: 60px 24px;
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.9rem; color: var(--cream-dim);
+  opacity: 0.6; animation: pulse 1.5s ease-in-out infinite;
+  border: 1px solid var(--border); background: var(--bg-lift);
+}
+@keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:.8} }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: rgba(13, 11, 8, 0.97);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 14px 28px;
+  z-index: 9999; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s; white-space: nowrap;
+}
+.toast.error { border-color: #c97070; color: #c97070; }
+.toast.show { opacity: 1; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  padding: 36px 52px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.ft-brand {
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.88rem; color: var(--cream-dim);
+}
+.ft-links { display: flex; gap: 24px; }
+.ft-links a {
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); transition: color 0.15s;
+}
+.ft-links a:hover { color: var(--cream); }
+.ft-copy {
+  width: 100%;
+  font-size: 0.58rem; letter-spacing: 0.06em;
+  color: rgba(237, 224, 198, 0.18);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 700px) {
+  #nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .hbg { display: flex; }
+  .page-header { padding: 72px 24px 72px; }
+  .content-wrap { padding: 48px 24px 80px; }
+  .status-bar { grid-template-columns: 1fr 1fr; }
+  .stat-card { border-bottom: 1px solid var(--border-md); }
+  .stat-card:nth-child(1) { border-right: 1px solid var(--border-md); }
+  .stat-card:nth-child(2) { border-right: none; }
+  .stat-card:nth-child(3) { grid-column: span 2; border-right: none; }
+  footer { padding: 28px 24px; }
+}
+@media (max-width: 480px) {
+  .status-bar { grid-template-columns: 1fr; }
+  .stat-card { border-right: none !important; grid-column: auto !important; }
+  .nav-user-pill { display: none; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav id="nav">
+  <a class="nav-logo" href="index.html"><strong>Letters</strong> Before Time</a>
+
+  <div class="nav-links">
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="create-letter.html">Write</a>
+    <a href="about.html">About</a>
+    <a href="settings.html">Settings</a>
+  </div>
+
+  <div class="nav-right">
+    <button class="btn-nav-signout">Sign Out</button>
+    <button class="hbg" id="hbg-btn" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a href="dashboard.html" class="active">Dashboard</a>
+  <a href="create-letter.html">Write a Letter</a>
+  <a href="about.html">About</a>
+  <a href="settings.html">Settings</a>
+</div>
+
+<!-- ============================================================
+     PAGE HEADER
+     ============================================================ -->
+<header class="page-header">
+  <div class="page-header-rules">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="page-overline">Your Vault</div>
+
+  <h1 class="page-title">
+    Letters sealed<br>until <em>their moment.</em>
+  </h1>
+
+  <p class="page-sub">Your sealed letters, scheduled for future delivery.</p>
+</header>
+
+<hr class="rule">
+
+<!-- ============================================================
+     CONTENT
+     ============================================================ -->
+<div class="content-wrap">
+
+  <!-- Status Cards -->
+  <div class="content-section reveal">
+    <span class="s-label">Your Account</span>
+
+    <div class="status-bar">
+      <div class="stat-card">
+        <div class="stat-label">Free Letters Remaining</div>
+        <div class="stat-value yellow" id="stat-free">—</div>
+        <div class="stat-sub">of 5 free uses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Subscription</div>
+        <div class="stat-value" id="stat-sub-status">—</div>
+        <div class="stat-sub" id="stat-sub-detail">&nbsp;</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Letters Scheduled</div>
+        <div class="stat-value green" id="stat-count">—</div>
+        <div class="stat-sub">pending delivery</div>
+      </div>
+    </div>
+
+    <!-- Upgrade Banner -->
+    <div class="upgrade-banner" id="upgrade-banner" style="display:none;">
+      <p>
+        You've used all your free letters.<br>
+        Unlock <strong>unlimited letters</strong> for just <strong>$1 / month.</strong>
+      </p>
+      <button class="btn-primary" onclick="upgradePayPal()">Upgrade — $1 / month &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row reveal reveal-d1">
+    <a href="create-letter.html" class="btn-primary" id="btn-write">Write a New Letter &rarr;</a>
+    <button class="btn-secondary" id="btn-upgrade-sm" onclick="upgradePayPal()">Upgrade — $1 / month</button>
+  </div>
+
+  <!-- Letters List -->
+  <div class="content-section reveal reveal-d2">
+    <span class="s-label">Sealed Letters</span>
+    <div class="section-heading">Scheduled for future delivery</div>
+
+    <div class="letters-list" id="letters-list"></div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <span class="ft-brand"><em>Letters</em> Before Time</span>
+  <nav class="ft-links">
+    <a href="about.html">About</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="create-letter.html">Write</a>
+    <a href="settings.html">Settings</a>
+  </nav>
+  <span class="ft-copy">&copy; 2026 Letters Before Time. All rights reserved.</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script>
+
+  /* ─── Supabase client ───────────────────────────────────────── */
+  var SUPABASE_URL      = 'YOUR_SUPABASE_URL';       // ← replace
+  var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';  // ← replace
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var KO_FI_URL = 'https://ko-fi.com/YOUR_KO_FI_ID';
+
+  function upgradeKoFi() { window.open(KO_FI_URL, '_blank'); }
+  // alias used by inline onclick in HTML
+  var upgradePayPal = upgradeKoFi;
+
+  function showToast(msg, type) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (type === 'err' ? ' error' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 3500);
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function renderLetters(letters) {
+    var list = document.getElementById('letters-list');
+    if (!list) return;
+    if (!letters || letters.length === 0) {
+      list.innerHTML = '<div class="empty-state"><span class="icon">&#9993;</span>'
+        + '<p>No letters sealed yet. <a href="create-letter.html">Write your first one.</a></p></div>';
+      return;
+    }
+    var now = new Date();
+    list.innerHTML = letters.map(function (l) {
+      var send   = new Date(l.send_date + 'T12:00:00');
+      var pending = send > now && !l.sent;
+      var badge  = pending
+        ? '<span class="badge badge-pending">&#9679; Pending</span>'
+        : '<span class="badge badge-delivered">&#10003; Delivered</span>';
+      return '<div class="letter-card">'
+        + '<div class="letter-card-top">'
+        +   '<div class="letter-card-meta">'
+        +     '<div class="letter-card-date">Delivers ' + formatDate(l.send_date) + '</div>'
+        +     '<div class="letter-card-to">To: ' + escHtml(l.recipient_email) + '</div>'
+        +   '</div>'
+        +   badge
+        + '</div>'
+        + (l.greeting ? '<p class="letter-card-excerpt">' + escHtml(l.greeting) + '</p>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  async function init() {
+    var res = await sb.auth.getSession();
+    var session = res.data.session;
+    if (!session) { window.location.href = 'index.html'; return; }
+
+    var user = session.user;
+
+    // Show email in nav pill
+    var pill = document.querySelector('.nav-user-pill');
+    if (pill) pill.textContent = user.email;
+
+    // Fetch profile
+    var pRes = await sb.from('profiles').select('*').eq('id', user.id).single();
+    var profile = pRes.data || { free_uses_remaining: 5, subscribed: false };
+
+    // Fetch letters (most recent first)
+    var lRes = await sb.from('letters')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+    var letters = lRes.data || [];
+
+    // Stats
+    var freeEl = document.getElementById('stat-free');
+    var subEl  = document.getElementById('stat-sub-status');
+    var subDet = document.getElementById('stat-sub-detail');
+    var cntEl  = document.getElementById('stat-count');
+
+    if (freeEl) freeEl.textContent = profile.subscribed ? '∞' : profile.free_uses_remaining;
+    if (subEl)  subEl.textContent  = profile.subscribed ? 'Unlimited' : 'Free';
+    if (subDet) subDet.textContent = profile.subscribed
+      ? 'Active subscription'
+      : '$1/month for unlimited';
+    if (cntEl)  cntEl.textContent  = letters.length;
+
+    // Upgrade banner
+    var banner = document.getElementById('upgrade-banner');
+    if (banner && !profile.subscribed && profile.free_uses_remaining <= 0) {
+      banner.style.display = '';
+    }
+
+    // Disable write button if out of free uses and not subscribed
+    var btnWrite = document.getElementById('btn-write');
+    if (btnWrite && !profile.subscribed && profile.free_uses_remaining <= 0) {
+      btnWrite.style.opacity = '0.45';
+      btnWrite.style.pointerEvents = 'none';
+      btnWrite.title = 'Upgrade to write more letters';
+    }
+
+    renderLetters(letters);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // Nav scroll
+    var nav = document.getElementById('nav');
+    window.addEventListener('scroll', function () {
+      nav.classList.toggle('scrolled', window.scrollY > 30);
+    }, { passive: true });
+
+    // Hamburger
+    var hbgBtn    = document.getElementById('hbg-btn');
+    var mobileNav = document.getElementById('mobile-nav');
+    if (hbgBtn) hbgBtn.addEventListener('click', function () {
+      var open = mobileNav.classList.toggle('open');
+      hbgBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    // Scroll reveal
+    var revEls = document.querySelectorAll('.reveal');
+    var revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    revEls.forEach(function (el) { revObs.observe(el); });
+
+    // Sign out
+    document.querySelectorAll('.btn-nav-signout').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        await sb.auth.signOut();
+        window.location.href = 'index.html';
+      });
+    });
+
+    init();
+  });
+</script>
+</body>
+</html>

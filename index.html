@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letters Before Time</title>
+<meta name="description" content="Seal a letter today. Deliver it exactly when it matters most.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --bg:          #0d0b08;
+  --bg-lift:     #121009;
+  --border:      rgba(210, 185, 140, 0.1);
+  --border-md:   rgba(210, 185, 140, 0.2);
+  --gold:        #c8923a;
+  --gold-dim:    rgba(200, 146, 58, 0.5);
+  --cream:       #ede0c6;
+  --cream-dim:   rgba(237, 224, 198, 0.5);
+  --cream-faint: rgba(237, 224, 198, 0.1);
+  --ink:         #0d0b08;
+  --paper:       #f2ead4;
+  --serif:       'Libre Baskerville', Georgia, serif;
+  --mono:        'Space Mono', 'Courier New', monospace;
+  --nav-h:       60px;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+
+/* Film grain */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.1'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+#nav {
+  height: var(--nav-h);
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center;
+  padding: 0 52px;
+  background: rgba(13, 11, 8, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+#nav.scrolled { background: rgba(10, 8, 6, 0.97); }
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 0.95rem; font-style: italic;
+  color: var(--cream); margin-right: auto;
+}
+.nav-logo strong { font-style: normal; color: var(--gold); font-weight: 700; }
+
+.nav-links { display: flex; align-items: center; }
+.nav-links a {
+  font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 6px 14px;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--cream); }
+
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.btn-nav-login {
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 7px 16px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-nav-login:hover { color: var(--cream); border-color: var(--cream-dim); }
+.btn-nav-signup {
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); background: var(--gold);
+  border: 1px solid var(--gold); padding: 7px 18px;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.btn-nav-signup:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* Hamburger */
+.hbg {
+  display: none; flex-direction: column; gap: 5px;
+  background: transparent; border: none; padding: 4px;
+}
+.hbg span { display: block; width: 20px; height: 1.5px; background: var(--cream); }
+
+.mobile-nav {
+  display: none; flex-direction: column;
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 98;
+  background: rgba(10, 8, 6, 0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px 24px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav a {
+  font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-nav a:hover { color: var(--cream); }
+.mob-auth { display: flex; gap: 8px; padding-top: 18px; }
+.mob-auth button {
+  flex: 1; padding: 10px;
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hero-overline { animation: fade-up 0.9s 0.05s ease both; }
+.hero-title    { animation: fade-up 0.9s 0.15s ease both; }
+.hero-cta      { animation: fade-up 0.9s 0.25s ease both; }
+.hero-note     { animation: fade-up 0.9s 0.34s ease both; }
+.stamp-ring    { animation: fade-up 1s   0.30s ease both; }
+
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-d1 { transition-delay: 0.12s; }
+.reveal-d2 { transition-delay: 0.24s; }
+.reveal-d3 { transition-delay: 0.36s; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  min-height: calc(100vh - var(--nav-h));
+  display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0 52px;
+  gap: 40px;
+  position: relative; overflow: hidden;
+}
+
+/* Hairline rules */
+.hero-bg-rules {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 80px 0;
+}
+.hero-bg-rules span {
+  display: block; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+}
+
+.hero-left { position: relative; z-index: 2; }
+
+.hero-overline {
+  font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); display: flex; align-items: center; gap: 14px;
+  margin-bottom: 36px;
+}
+.hero-overline::after {
+  content: ''; display: block; height: 1px;
+  width: 36px; background: var(--gold); opacity: 0.5;
+}
+
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(3.6rem, 7vw, 7.2rem);
+  line-height: 1.04; letter-spacing: -0.015em;
+  color: var(--cream); margin-bottom: 44px;
+}
+.hero-title em { font-style: italic; color: var(--gold); }
+
+.hero-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink); background: var(--gold);
+  border: 1px solid var(--gold); padding: 14px 32px;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+.btn-primary:active { transform: translateY(0); }
+
+.hero-note {
+  margin-top: 22px;
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+/* Stamp */
+.hero-right {
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 2;
+}
+.stamp-ring { width: min(380px, 38vw); aspect-ratio: 1; }
+.stamp-ring svg { width: 100%; height: 100%; }
+.stamp-orbit {
+  transform-origin: 180px 180px;
+  animation: slow-spin 36s linear infinite;
+}
+
+/* ============================================================
+   SECTION DIVIDER
+   ============================================================ */
+.rule {
+  border: none; height: 1px; margin: 0;
+  background: linear-gradient(90deg, transparent, var(--border-md) 15%, var(--border-md) 85%, transparent);
+}
+
+/* ============================================================
+   SHARED LABELS
+   ============================================================ */
+.s-label {
+  display: block;
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
+}
+.s-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  color: var(--cream); line-height: 1.15;
+}
+.s-title em { font-style: italic; color: var(--gold); }
+
+/* ============================================================
+   PULL QUOTE
+   ============================================================ */
+.pull {
+  padding: 110px 52px;
+  max-width: 900px; margin: 0 auto;
+  text-align: center;
+}
+.pull-quote {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.65; color: var(--cream);
+  margin-bottom: 28px; position: relative;
+}
+.pull-quote::before {
+  content: '\201C';
+  font-family: var(--serif); font-size: 7rem;
+  color: var(--gold); opacity: 0.13;
+  position: absolute; left: -36px; top: -28px;
+  line-height: 1; pointer-events: none;
+}
+.pull-cite {
+  font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ============================================================
+   PRICING
+   ============================================================ */
+.pricing { padding: 100px 52px; }
+.pricing-head { text-align: center; margin-bottom: 60px; }
+
+.pricing-grid {
+  max-width: 840px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border-md);
+}
+.p-card {
+  padding: 48px 40px;
+  background: var(--bg-lift);
+  transition: background 0.2s;
+}
+.p-card + .p-card { border-left: 1px solid var(--border-md); }
+.p-card:hover { background: rgba(20, 16, 9, 0.9); }
+
+.p-card.featured               { background: var(--gold); }
+.p-card.featured:hover         { background: rgba(200,146,58,0.9); }
+.p-card.featured .p-name       { color: rgba(13,11,8,0.5); }
+.p-card.featured .p-price      { color: var(--ink); }
+.p-card.featured .p-sub        { color: rgba(13,11,8,0.5); }
+.p-card.featured .p-list li    { color: rgba(13,11,8,0.72); }
+.p-card.featured .p-list li::before { color: rgba(13,11,8,0.3); }
+
+.p-name {
+  font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 28px; display: block;
+}
+.p-price {
+  font-family: var(--serif); font-weight: 700;
+  font-size: 4rem; line-height: 1; color: var(--cream); margin-bottom: 6px;
+}
+.p-sub {
+  font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 36px; display: block;
+}
+.p-list {
+  list-style: none; display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 40px;
+}
+.p-list li {
+  font-size: 0.75rem; color: var(--cream-dim);
+  display: flex; align-items: center; gap: 10px;
+}
+.p-list li::before { content: '\2014'; color: var(--gold-dim); flex-shrink: 0; }
+
+.p-btn {
+  width: 100%; padding: 13px;
+  font-family: var(--mono);
+  font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+  border: 1px solid; transition: opacity 0.15s, transform 0.15s;
+}
+.p-btn:hover { opacity: 0.82; transform: translateY(-1px); }
+.p-btn-ghost { background: transparent; color: var(--cream-dim); border-color: var(--border-md); }
+.p-btn-ghost:hover { color: var(--cream); border-color: var(--cream-dim); }
+.p-btn-dark  { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ============================================================
+   TESTIMONIALS
+   ============================================================ */
+.testimonials { padding: 100px 52px; background: var(--bg-lift); }
+
+.testi-grid {
+  max-width: 920px; margin: 56px auto 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+}
+.t-card {
+  padding: 36px 32px;
+  border-left: 1px solid var(--border-md);
+}
+.t-card:last-child { border-right: 1px solid var(--border-md); }
+
+.t-quote {
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.97rem; line-height: 1.8;
+  color: var(--cream); margin-bottom: 24px;
+}
+.t-cite {
+  font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+.final-cta { padding: 140px 52px; text-align: center; }
+.final-cta-line {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  color: var(--cream); line-height: 1.45; margin-bottom: 44px;
+}
+.final-cta-line em { font-style: normal; color: var(--gold); }
+.final-note {
+  display: block; margin-top: 20px;
+  font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  padding: 36px 52px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.ft-brand {
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.88rem; color: var(--cream-dim);
+}
+.ft-links { display: flex; gap: 24px; }
+.ft-links a {
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); transition: color 0.15s;
+}
+.ft-links a:hover { color: var(--cream); }
+.ft-copy {
+  width: 100%;
+  font-size: 0.58rem; letter-spacing: 0.06em;
+  color: rgba(237, 224, 198, 0.18);
+}
+
+/* ============================================================
+   AUTH MODAL
+   ============================================================ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(6, 5, 3, 0.88); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--paper); color: var(--ink);
+  width: min(460px, 96vw);
+  border: 1px solid rgba(42, 31, 14, 0.12);
+  position: relative; overflow: hidden;
+}
+/* Ruled lines */
+.modal::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    180deg, transparent, transparent 27px,
+    rgba(42,31,14,0.05) 27px, rgba(42,31,14,0.05) 28px
+  );
+}
+/* Red margin line */
+.modal::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 46px; width: 1px;
+  background: rgba(200,100,80,0.15); pointer-events: none;
+}
+
+.modal-head {
+  padding: 30px 36px 18px 58px;
+  border-bottom: 1px solid rgba(42,31,14,0.08);
+  position: relative; z-index: 1;
+}
+.modal-head h2 {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.55rem; color: var(--ink);
+}
+.modal-head p {
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(42,31,14,0.4); margin-top: 2px;
+}
+
+.modal-tabs {
+  display: flex; position: relative; z-index: 1;
+  border-bottom: 1px solid rgba(42,31,14,0.08);
+}
+.modal-tab {
+  flex: 1; padding: 13px;
+  font-family: var(--mono);
+  font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(42,31,14,0.4); background: transparent; border: none;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  cursor: pointer; transition: color 0.15s, border-color 0.15s;
+}
+.modal-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+.modal-body { padding: 24px 36px 30px 58px; position: relative; z-index: 1; }
+
+.modal-field { margin-bottom: 20px; }
+.modal-field label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(42,31,14,0.45); margin-bottom: 8px;
+}
+.modal-field input {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid rgba(42,31,14,0.18);
+  color: var(--ink); font-family: var(--serif); font-size: 1rem; font-style: italic;
+  padding: 7px 0; outline: none;
+  transition: border-bottom-color 0.15s;
+}
+.modal-field input:focus { border-bottom-color: var(--ink); }
+.modal-field input::placeholder { color: rgba(42,31,14,0.2); }
+
+.modal-submit {
+  width: 100%; padding: 13px; margin-top: 8px;
+  background: var(--ink); color: var(--paper); border: none;
+  font-family: var(--mono);
+  font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+  cursor: pointer; transition: opacity 0.15s, transform 0.15s;
+}
+.modal-submit:hover { opacity: 0.82; transform: translateY(-1px); }
+
+.modal-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  background: transparent; border: none;
+  font-size: 1rem; color: rgba(42,31,14,0.3);
+  cursor: pointer; line-height: 1; transition: color 0.15s;
+}
+.modal-close:hover { color: var(--ink); }
+
+.modal-error {
+  background: rgba(180,60,40,0.07); border: 1px solid rgba(180,60,40,0.25);
+  color: #7a1c1c; font-family: var(--mono); font-size: 0.72rem;
+  padding: 10px 14px; margin-bottom: 16px; display: none;
+}
+.modal-error.show { display: block; }
+
+.modal-success { text-align: center; padding: 30px 0; }
+.modal-success .ms-icon { font-size: 2.5rem; display: block; margin-bottom: 14px; }
+.modal-success h3 {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.5rem; color: var(--ink); margin-bottom: 6px;
+}
+.modal-success p { font-family: var(--mono); font-size: 0.68rem; color: rgba(42,31,14,0.5); }
+
+.spinner {
+  display: inline-block; width: 11px; height: 11px;
+  border: 1.5px solid rgba(242,234,212,0.3); border-top-color: var(--paper);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .testi-grid { grid-template-columns: 1fr; }
+  .t-card {
+    border-left: none; border-right: none;
+    border-top: 1px solid var(--border-md);
+  }
+  .t-card:last-child { border-right: none; border-bottom: 1px solid var(--border-md); }
+}
+
+@media (max-width: 768px) {
+  #nav { padding: 0 24px; }
+  .nav-links, .btn-nav-login { display: none; }
+  .hbg { display: flex; }
+
+  .hero {
+    grid-template-columns: 1fr; padding: 64px 24px 56px;
+    min-height: auto; gap: 0;
+  }
+  .hero-right { display: none; }
+
+  .pull { padding: 80px 24px; }
+  .pull-quote::before { display: none; }
+
+  .pricing { padding: 80px 24px; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .p-card + .p-card { border-left: none; border-top: 1px solid var(--border-md); }
+
+  .testimonials { padding: 80px 24px; }
+  .final-cta { padding: 100px 24px; }
+
+  footer { padding: 28px 24px; flex-direction: column; gap: 20px; }
+  .ft-copy { width: auto; }
+
+  .modal-head { padding-left: 24px; }
+  .modal-body { padding-left: 24px; }
+  .modal::after { display: none; }
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: 3.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-orbit { animation: none; }
+  .reveal { transition: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav id="nav" role="navigation" aria-label="Main navigation">
+  <a class="nav-logo" href="index.html">Letters <strong>Before Time</strong></a>
+  <div class="nav-links">
+    <a href="#pricing">Pricing</a>
+    <a href="about.html">About</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-nav-login" id="btn-nav-login">Sign In</button>
+    <button class="btn-nav-signup" id="btn-nav-signup">Start Free</button>
+    <button class="hbg" id="hbg-btn" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobile-nav" role="navigation" aria-label="Mobile navigation">
+  <a href="#pricing">Pricing</a>
+  <a href="about.html">About</a>
+  <div class="mob-auth">
+    <button class="btn-nav-login" id="btn-mob-login">Sign In</button>
+    <button class="btn-nav-signup" id="btn-mob-signup">Start Free</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-bg-rules" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="hero-left">
+    <p class="hero-overline">Est. today.</p>
+    <h1 class="hero-title" id="hero-title">
+      The words<br>you&rsquo;d send<br>to <em>later</em>.
+    </h1>
+    <div class="hero-cta">
+      <button class="btn-primary" id="btn-hero-signup">Write yours &rarr;</button>
+    </div>
+    <p class="hero-note">Five letters, free &mdash; no card required.</p>
+  </div>
+
+  <div class="hero-right" aria-hidden="true">
+    <div class="stamp-ring">
+      <svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <path id="orbit-path"
+            d="M 180,180 m -132,0 a 132,132 0 1,1 264,0 a 132,132 0 1,1 -264,0"/>
+        </defs>
+
+        <circle cx="180" cy="180" r="152" fill="none"
+          stroke="rgba(200,146,58,0.12)" stroke-width="1"/>
+        <circle cx="180" cy="180" r="144" fill="none"
+          stroke="rgba(200,146,58,0.07)" stroke-width="0.5"/>
+        <circle cx="180" cy="180" r="116" fill="none"
+          stroke="rgba(200,146,58,0.18)" stroke-width="1"
+          stroke-dasharray="5 7"/>
+
+        <!-- Compass ticks -->
+        <g stroke="rgba(200,146,58,0.22)" stroke-width="1.2" stroke-linecap="round">
+          <line x1="180" y1="28"  x2="180" y2="42"/>
+          <line x1="180" y1="318" x2="180" y2="332"/>
+          <line x1="28"  y1="180" x2="42"  y2="180"/>
+          <line x1="318" y1="180" x2="332" y2="180"/>
+          <line x1="93.7"  y1="93.7"  x2="103.5" y2="103.5"/>
+          <line x1="256.5" y1="256.5" x2="266.3" y2="266.3"/>
+          <line x1="256.5" y1="103.5" x2="266.3" y2="93.7"/>
+          <line x1="93.7"  y1="266.3" x2="103.5" y2="256.5"/>
+        </g>
+
+        <!-- Central wordmark -->
+        <text x="180" y="167" text-anchor="middle"
+          font-family="'Libre Baskerville',serif" font-size="12"
+          font-style="italic" fill="rgba(200,146,58,0.75)" letter-spacing="0.5">Letters</text>
+        <text x="180" y="184" text-anchor="middle"
+          font-family="'Libre Baskerville',serif" font-size="12"
+          font-style="italic" fill="rgba(200,146,58,0.75)" letter-spacing="0.5">Before</text>
+        <text x="180" y="201" text-anchor="middle"
+          font-family="'Libre Baskerville',serif" font-size="12"
+          font-style="italic" fill="rgba(200,146,58,0.75)" letter-spacing="0.5">Time</text>
+
+        <circle cx="180" cy="180" r="2.5" fill="rgba(200,146,58,0.3)"/>
+
+        <!-- Orbiting text -->
+        <g class="stamp-orbit">
+          <text font-family="'Space Mono',monospace"
+            font-size="10.5" fill="rgba(200,146,58,0.35)" letter-spacing="3.5">
+            <textPath href="#orbit-path">
+              LETTERS BEFORE TIME &bull; SEALED TODAY &bull; DELIVERED THEN &bull;&nbsp;
+            </textPath>
+          </text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============================================================
+     PULL QUOTE
+     ============================================================ -->
+<section class="pull reveal" aria-label="Testimonial">
+  <blockquote class="pull-quote">
+    &ldquo;I wrote it the day she was born.
+    She read it on her eighteenth birthday.&rdquo;
+  </blockquote>
+  <cite class="pull-cite">&mdash; Rachel M.</cite>
+</section>
+
+<hr class="rule">
+
+<!-- ============================================================
+     PRICING
+     ============================================================ -->
+<section class="pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="pricing-head reveal">
+    <span class="s-label">Pricing</span>
+    <h2 class="s-title" id="pricing-title">Simple. <em>Honest.</em></h2>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="p-card reveal">
+      <span class="p-name">Free</span>
+      <p class="p-price">$0</p>
+      <span class="p-sub">forever</span>
+      <ul class="p-list">
+        <li>5 letters included</li>
+        <li>Any future delivery date</li>
+        <li>Delivery confirmation</li>
+      </ul>
+      <button class="p-btn p-btn-ghost" id="btn-pricing-free">Begin writing</button>
+    </div>
+
+    <div class="p-card featured reveal reveal-d1">
+      <span class="p-name">Unlimited</span>
+      <p class="p-price">$1</p>
+      <span class="p-sub">per month</span>
+      <ul class="p-list">
+        <li>Unlimited letters</li>
+        <li>Priority delivery queue</li>
+        <li>Cancel anytime</li>
+      </ul>
+      <button class="p-btn p-btn-dark" id="btn-pricing-cta">Choose Unlimited</button>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============================================================
+     TESTIMONIALS
+     ============================================================ -->
+<section class="testimonials" aria-label="Testimonials">
+  <div class="testi-grid">
+    <blockquote class="t-card reveal">
+      <p class="t-quote">&ldquo;I write one to myself every New Year&rsquo;s Eve. It&rsquo;s become the ritual I look forward to most.&rdquo;</p>
+      <cite class="t-cite">&mdash; James T.</cite>
+    </blockquote>
+    <blockquote class="t-card reveal reveal-d1">
+      <p class="t-quote">&ldquo;Sent one to my sister for her 21st. She called me crying. Worth every second of it.&rdquo;</p>
+      <cite class="t-cite">&mdash; Priya K.</cite>
+    </blockquote>
+    <blockquote class="t-card reveal reveal-d2">
+      <p class="t-quote">&ldquo;I&rsquo;ve been surprised by my own letters twice now. Both times I sat with it for a long time.&rdquo;</p>
+      <cite class="t-cite">&mdash; Sara M.</cite>
+    </blockquote>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============================================================
+     FINAL CTA
+     ============================================================ -->
+<section class="final-cta reveal" aria-label="Call to action">
+  <p class="final-cta-line">
+    Write the letter<br>you&rsquo;d want to receive<br>from <em>yourself</em>.
+  </p>
+  <button class="btn-primary" id="btn-final-cta">Begin, free &rarr;</button>
+  <span class="final-note">No card. No pressure. Just the letter.</span>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <span class="ft-brand">Letters Before Time</span>
+  <nav class="ft-links" aria-label="Footer links">
+    <a href="/pricing">Pricing</a>
+    <a href="/contact">Contact</a>
+    <a href="/terms">Terms</a>
+    <a href="/privacy">Privacy</a>
+  </nav>
+  <span class="ft-copy">&copy; 2026 Letters Before Time. All rights reserved.</span>
+</footer>
+
+<!-- ============================================================
+     AUTH MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="modal-overlay"
+  role="dialog" aria-modal="true" aria-label="Sign in or create account">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    <div class="modal-head">
+      <h2>Your vault</h2>
+      <p>Letters Before Time</p>
+    </div>
+    <div class="modal-tabs" role="tablist">
+      <button class="modal-tab active" id="tab-signup"
+        role="tab" aria-selected="true" tabindex="0">Create account</button>
+      <button class="modal-tab" id="tab-signin"
+        role="tab" aria-selected="false" tabindex="-1">Sign in</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-error" class="modal-error" role="alert"></div>
+
+      <div id="panel-signup">
+        <div class="modal-field">
+          <label for="su-email">Email address</label>
+          <input type="email" id="su-email"
+            placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="modal-field">
+          <label for="su-password">Password</label>
+          <input type="password" id="su-password"
+            placeholder="Min. 6 characters" autocomplete="new-password">
+        </div>
+        <button class="modal-submit" id="btn-do-signup">
+          Create my vault &rarr;
+        </button>
+      </div>
+
+      <div id="panel-signin" hidden>
+        <div class="modal-field">
+          <label for="si-email">Email address</label>
+          <input type="email" id="si-email"
+            placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="modal-field">
+          <label for="si-password">Password</label>
+          <input type="password" id="si-password"
+            placeholder="Your password" autocomplete="current-password">
+        </div>
+        <button class="modal-submit" id="btn-do-signin">
+          Open my vault &rarr;
+        </button>
+      </div>
+
+      <div id="modal-success-state" style="display:none;" class="modal-success">
+        <span class="ms-icon">&#9993;</span>
+        <h3>Vault opened.</h3>
+        <p>Taking you there now&hellip;</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+
+  /* ─── Supabase client ───────────────────────────────────────── */
+  var SUPABASE_URL      = 'YOUR_SUPABASE_URL';       // ← replace
+  var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';  // ← replace
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // ── Navigation ────────────────────────────────────────────────
+  var nav = document.getElementById('nav');
+  window.addEventListener('scroll', function () {
+    nav.classList.toggle('scrolled', window.scrollY > 30);
+  }, { passive: true });
+
+  // ── Hamburger ─────────────────────────────────────────────────
+  var hbgBtn    = document.getElementById('hbg-btn');
+  var mobileNav = document.getElementById('mobile-nav');
+  if (hbgBtn) hbgBtn.addEventListener('click', function () {
+    var open = mobileNav.classList.toggle('open');
+    hbgBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  // ── Scroll reveal ─────────────────────────────────────────────
+  var revEls = document.querySelectorAll('.reveal');
+  var revObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  revEls.forEach(function (el) { revObs.observe(el); });
+
+  // ── Session check ─────────────────────────────────────────────
+  sb.auth.getSession().then(function (res) {
+    var session = res.data.session;
+    if (session) {
+      var loginBtn  = document.getElementById('btn-nav-login');
+      var signupBtn = document.getElementById('btn-nav-signup');
+      if (loginBtn)  loginBtn.style.display = 'none';
+      if (signupBtn) {
+        signupBtn.textContent = 'My Vault →';
+        signupBtn.onclick = function () { window.location.href = 'dashboard.html'; };
+      }
+    }
+  }).catch(function () {});
+
+  // ── Modal ─────────────────────────────────────────────────────
+  var overlay     = document.getElementById('modal-overlay');
+  var modalClose  = document.getElementById('modal-close');
+  var tabSignup   = document.getElementById('tab-signup');
+  var tabSignin   = document.getElementById('tab-signin');
+  var panelSignup = document.getElementById('panel-signup');
+  var panelSignin = document.getElementById('panel-signin');
+  var modalError  = document.getElementById('modal-error');
+  var modalOk     = document.getElementById('modal-success-state');
+
+  function openModal(tab) {
+    overlay.classList.add('open');
+    clearErr();
+    activateTab(tab || 'signup');
+    var first = overlay.querySelector('input:not([hidden])');
+    if (first) setTimeout(function () { first.focus(); }, 250);
+  }
+  function closeModal() { overlay.classList.remove('open'); }
+
+  function activateTab(tab) {
+    var isUp = tab === 'signup';
+    tabSignup.classList.toggle('active', isUp);
+    tabSignup.setAttribute('aria-selected', String(isUp));
+    tabSignup.setAttribute('tabindex', isUp ? '0' : '-1');
+    tabSignin.classList.toggle('active', !isUp);
+    tabSignin.setAttribute('aria-selected', String(!isUp));
+    tabSignin.setAttribute('tabindex', isUp ? '-1' : '0');
+    if (isUp) { panelSignup.removeAttribute('hidden'); panelSignin.setAttribute('hidden', ''); }
+    else       { panelSignin.removeAttribute('hidden'); panelSignup.setAttribute('hidden', ''); }
+    clearErr();
+  }
+  function showErr(msg) {
+    if (modalError) { modalError.textContent = msg; modalError.classList.add('show'); }
+  }
+  function clearErr() {
+    if (modalError) { modalError.textContent = ''; modalError.classList.remove('show'); }
+  }
+
+  // ── Button wiring ─────────────────────────────────────────────
+  ['btn-nav-signup','btn-mob-signup','btn-hero-signup',
+   'btn-pricing-free','btn-pricing-cta','btn-final-cta'].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', function () { openModal('signup'); });
+  });
+  ['btn-nav-login','btn-mob-login'].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', function () { openModal('signin'); });
+  });
+
+  if (modalClose) modalClose.addEventListener('click', closeModal);
+  if (overlay) overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) closeModal();
+  });
+
+  var tabList = document.querySelector('.modal-tabs');
+  if (tabList) {
+    tabList.addEventListener('keydown', function (e) {
+      var tabs = [tabSignup, tabSignin];
+      var idx  = tabs.indexOf(document.activeElement);
+      if (e.key === 'ArrowRight') { tabs[(idx + 1) % 2].focus(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft')  { tabs[(idx - 1 + 2) % 2].focus(); e.preventDefault(); }
+    });
+  }
+  if (tabSignup) tabSignup.addEventListener('click', function () { activateTab('signup'); });
+  if (tabSignin) tabSignin.addEventListener('click', function () { activateTab('signin'); });
+
+  // ── Sign Up ───────────────────────────────────────────────────
+  var btnDoSignup = document.getElementById('btn-do-signup');
+  if (btnDoSignup) {
+    btnDoSignup.addEventListener('click', async function () {
+      var emailEl = document.getElementById('su-email');
+      var passEl  = document.getElementById('su-password');
+      var email    = emailEl ? emailEl.value.trim() : '';
+      var password = passEl  ? passEl.value.trim()  : '';
+      if (!email)              { showErr('Please enter your email address.'); return; }
+      if (!password)           { showErr('Please choose a password (min 6 characters).'); return; }
+      if (password.length < 6) { showErr('Password must be at least 6 characters.'); return; }
+      btnDoSignup.innerHTML = '<span class="spinner"></span> Creating vault…';
+      btnDoSignup.disabled  = true; clearErr();
+      var res = await sb.auth.signUp({ email: email, password: password });
+      if (res.error) {
+        showErr(res.error.message);
+        btnDoSignup.innerHTML = 'Create my vault →';
+        btnDoSignup.disabled  = false;
+      } else {
+        if (panelSignup) panelSignup.style.display = 'none';
+        if (modalOk)     modalOk.style.display = 'block';
+        setTimeout(function () { window.location.href = 'dashboard.html'; }, 1800);
+      }
+    });
+  }
+
+  // ── Sign In ───────────────────────────────────────────────────
+  var btnDoSignin = document.getElementById('btn-do-signin');
+  if (btnDoSignin) {
+    btnDoSignin.addEventListener('click', async function () {
+      var emailEl = document.getElementById('si-email');
+      var passEl  = document.getElementById('si-password');
+      var email    = emailEl ? emailEl.value.trim() : '';
+      var password = passEl  ? passEl.value.trim()  : '';
+      if (!email)    { showErr('Please enter your email address.'); return; }
+      if (!password) { showErr('Please enter your password.'); return; }
+      btnDoSignin.innerHTML = '<span class="spinner"></span> Opening vault…';
+      btnDoSignin.disabled  = true; clearErr();
+      var res = await sb.auth.signInWithPassword({ email: email, password: password });
+      if (res.error) {
+        showErr(res.error.message);
+        btnDoSignin.innerHTML = 'Open my vault →';
+        btnDoSignin.disabled  = false;
+      } else {
+        if (panelSignin) panelSignin.style.display = 'none';
+        if (modalOk)     modalOk.style.display = 'block';
+        setTimeout(function () { window.location.href = 'dashboard.html'; }, 1400);
+      }
+    });
+  }
+</script>
+</body>
+</html>

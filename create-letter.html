@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Write a Letter — Letters Before Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg:          #0d0b08;
+  --bg-lift:     #121009;
+  --border:      rgba(210, 185, 140, 0.1);
+  --border-md:   rgba(210, 185, 140, 0.2);
+  --gold:        #c8923a;
+  --gold-dim:    rgba(200, 146, 58, 0.5);
+  --cream:       #ede0c6;
+  --cream-dim:   rgba(237, 224, 198, 0.5);
+  --cream-faint: rgba(237, 224, 198, 0.1);
+  --ink:         #0d0b08;
+  --paper:       #f2ead4;
+  --paper-aged:  #e8dfc0;
+  --ink-on-paper:#2a1f0e;
+  --ink-faded:   #5a4a35;
+  --serif:       'Libre Baskerville', Georgia, serif;
+  --mono:        'Space Mono', 'Courier New', monospace;
+  --nav-h:       60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.1'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+}
+
+/* NAV */
+#nav {
+  height: var(--nav-h);
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center;
+  padding: 0 52px;
+  background: rgba(13, 11, 8, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+#nav.scrolled { background: rgba(10, 8, 6, 0.97); }
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 0.95rem; font-style: italic;
+  color: var(--cream); margin-right: auto;
+}
+.nav-logo strong { font-style: normal; color: var(--gold); font-weight: 700; }
+.nav-links { display: flex; align-items: center; }
+.nav-links a {
+  font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 6px 14px;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-links a.active { color: var(--gold); }
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.btn-nav-signout {
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 7px 16px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-nav-signout:hover { color: var(--cream); border-color: var(--cream-dim); }
+.hbg {
+  display: none; flex-direction: column; gap: 5px;
+  background: transparent; border: none; padding: 4px;
+}
+.hbg span { display: block; width: 20px; height: 1.5px; background: var(--cream); }
+.mobile-nav {
+  display: none; flex-direction: column;
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 98;
+  background: rgba(10, 8, 6, 0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px 24px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav a {
+  font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-nav a:hover { color: var(--cream); }
+
+/* ANIMATIONS */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-overline { animation: fade-up 0.9s 0.05s ease both; }
+.page-title    { animation: fade-up 0.9s 0.15s ease both; }
+.page-sub      { animation: fade-up 0.9s 0.24s ease both; }
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-d1 { transition-delay: 0.12s; }
+
+/* DIVIDER */
+.rule {
+  border: none; height: 1px; margin: 0;
+  background: linear-gradient(90deg, transparent, var(--border-md) 15%, var(--border-md) 85%, transparent);
+}
+
+/* PAGE HEADER */
+.page-header {
+  padding: 80px 52px 72px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.page-header-rules {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 40px 0;
+}
+.page-header-rules span {
+  display: block; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+}
+.page-overline {
+  font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold);
+  display: inline-flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+}
+.page-overline::before, .page-overline::after {
+  content: ''; display: block; height: 1px;
+  width: 36px; background: var(--gold); opacity: 0.5;
+}
+.page-title {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 5vw, 4.8rem);
+  line-height: 1.06; letter-spacing: -0.015em;
+  color: var(--cream); margin-bottom: 20px;
+}
+.page-title em { font-style: italic; color: var(--gold); }
+.page-sub {
+  font-size: 0.82rem; line-height: 1.9;
+  color: var(--cream-dim); max-width: 420px; margin: 0 auto;
+}
+
+/* BREADCRUMB */
+.breadcrumb {
+  max-width: 960px; margin: 0 auto;
+  padding: 20px 52px 0;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.breadcrumb a { color: var(--gold); transition: opacity 0.15s; }
+.breadcrumb a:hover { opacity: 0.75; }
+.breadcrumb span { opacity: 0.4; }
+
+/* MAIN LAYOUT */
+.content-wrap {
+  max-width: 960px; margin: 0 auto;
+  padding: 52px 52px 100px;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* PAPER FORM */
+.paper-form {
+  background: var(--paper);
+  color: var(--ink-on-paper);
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 0 #c0aa88, 6px 10px 32px rgba(0,0,0,0.5);
+}
+/* ruled lines */
+.paper-form::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent, transparent 31px,
+    rgba(42,31,14,0.07) 31px, rgba(42,31,14,0.07) 32px
+  );
+}
+/* margin rule */
+.paper-form::after {
+  content: '';
+  position: absolute; top: 0; bottom: 0; left: 68px;
+  width: 1px; background: rgba(200,100,100,0.2);
+  pointer-events: none; z-index: 0;
+}
+
+.paper-header {
+  background: var(--paper-aged);
+  border-bottom: 1px solid rgba(42,31,14,0.12);
+  padding: 24px 32px 20px 88px;
+  position: relative; z-index: 1;
+}
+.paper-header h2 {
+  font-family: var(--serif); font-size: 1.3rem; font-weight: 700;
+  color: var(--ink-on-paper); margin-bottom: 4px;
+}
+.paper-header p {
+  font-size: 0.72rem; letter-spacing: 0.06em;
+  color: var(--ink-faded);
+}
+
+.paper-body {
+  padding: 24px 32px 28px 88px;
+  position: relative; z-index: 1;
+}
+.form-row { margin-bottom: 24px; }
+.form-row label {
+  display: block;
+  font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-faded); margin-bottom: 8px;
+}
+.form-row input,
+.form-row textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(42,31,14,0.25);
+  border-radius: 0;
+  color: var(--ink-on-paper);
+  font-family: var(--serif); font-size: 0.95rem;
+  padding: 8px 4px;
+  transition: border-bottom-color 0.15s, background 0.15s;
+  outline: none;
+}
+.form-row input:focus,
+.form-row textarea:focus {
+  border-bottom-color: var(--ink-on-paper);
+  background: rgba(42,31,14,0.03);
+}
+.form-row textarea {
+  min-height: 220px; resize: vertical; line-height: 2.0;
+}
+.form-row input::placeholder,
+.form-row textarea::placeholder { color: rgba(42,31,14,0.22); }
+.form-row input[type="date"] { color: var(--ink-on-paper); }
+.form-row input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.35; }
+
+.seal-row {
+  padding: 20px 32px 24px 88px;
+  border-top: 1px dashed rgba(42,31,14,0.12);
+  background: var(--paper-aged);
+  position: relative; z-index: 1;
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.seal-info {
+  font-family: var(--mono);
+  font-size: 0.62rem; letter-spacing: 0.08em;
+  color: var(--ink-faded); line-height: 1.8;
+}
+.seal-info strong { color: var(--ink-on-paper); }
+.btn-seal {
+  font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--paper); background: var(--ink-on-paper);
+  border: 1px solid var(--ink-on-paper); padding: 13px 28px;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-seal:hover { transform: translateY(-2px); opacity: 0.88; }
+.btn-seal:active { transform: translateY(0); }
+
+/* SUCCESS */
+.success-card {
+  display: none;
+  border: 1px solid var(--border-md);
+  background: var(--bg-lift);
+  padding: 64px 40px;
+  text-align: center;
+}
+.success-card.show { display: block; }
+.success-title {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--cream); margin-bottom: 16px;
+}
+.success-title em { color: var(--gold); }
+.success-sub {
+  font-size: 0.78rem; line-height: 1.9;
+  color: var(--cream-dim); max-width: 380px;
+  margin: 0 auto 36px;
+}
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink); background: var(--gold);
+  border: 1px solid var(--gold); padding: 13px 28px;
+  transition: transform 0.15s, opacity 0.15s;
+  display: inline-block; margin: 0 6px;
+}
+.btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+.btn-secondary {
+  font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 13px 28px;
+  transition: color 0.15s, border-color 0.15s, transform 0.15s;
+  display: inline-block; margin: 0 6px;
+}
+.btn-secondary:hover { color: var(--cream); border-color: var(--cream-dim); transform: translateY(-1px); }
+
+/* SIDEBAR */
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+.s-label {
+  display: block;
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
+}
+
+.sidebar-panel {
+  background: var(--bg-lift);
+  border: 1px solid var(--border-md);
+  padding: 28px 24px;
+}
+
+.credits-value {
+  font-family: var(--serif); font-style: italic;
+  font-size: 2.6rem; line-height: 1; color: var(--gold);
+  margin-bottom: 6px;
+}
+.credits-sub {
+  font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 20px;
+}
+.btn-upgrade {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 12px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-upgrade:hover { color: var(--cream); border-color: var(--cream-dim); }
+
+.how-step {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 16px 0; border-bottom: 1px solid var(--border);
+}
+.how-step:last-child { border-bottom: none; padding-bottom: 0; }
+.how-num {
+  font-family: var(--serif); font-style: italic;
+  font-size: 1.6rem; line-height: 1; color: var(--gold);
+  opacity: 0.5; flex-shrink: 0; padding-top: 2px;
+}
+.how-text {
+  font-size: 0.72rem; line-height: 1.8; color: var(--cream-dim);
+}
+.how-text strong { color: var(--cream); display: block; margin-bottom: 2px; }
+
+/* FOOTER */
+footer {
+  padding: 36px 52px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.ft-brand {
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.88rem; color: var(--cream-dim);
+}
+.ft-links { display: flex; gap: 24px; }
+.ft-links a {
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); transition: color 0.15s;
+}
+.ft-links a:hover { color: var(--cream); }
+.ft-copy {
+  width: 100%;
+  font-size: 0.58rem; letter-spacing: 0.06em;
+  color: rgba(237, 224, 198, 0.18);
+}
+
+/* RESPONSIVE */
+@media (max-width: 720px) {
+  #nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .hbg { display: flex; }
+  .breadcrumb { padding: 16px 24px 0; }
+  .page-header { padding: 60px 24px 56px; }
+  .content-wrap { grid-template-columns: 1fr; padding: 36px 24px 80px; }
+  .paper-form::after { left: 44px; }
+  .paper-header, .paper-body, .seal-row { padding-left: 60px; }
+  footer { padding: 28px 24px; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="nav-logo" href="index.html"><strong>Letters</strong> Before Time</a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="create-letter.html" class="active">Write</a>
+    <a href="about.html">About</a>
+    <a href="settings.html">Settings</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-nav-signout">Sign Out</button>
+    <button class="hbg" id="hbg-btn" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a href="dashboard.html">Dashboard</a>
+  <a href="create-letter.html">Write a Letter</a>
+  <a href="about.html">About</a>
+  <a href="settings.html">Settings</a>
+</div>
+
+<div class="breadcrumb">
+  <a href="index.html">Home</a>
+  <span>›</span>
+  <a href="dashboard.html">Dashboard</a>
+  <span>›</span>
+  <span>Write a Letter</span>
+</div>
+
+<header class="page-header">
+  <div class="page-header-rules">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="page-overline">Compose</div>
+  <h1 class="page-title">Seal a <em>Letter</em></h1>
+  <p class="page-sub">Written today — delivered exactly when you choose.</p>
+</header>
+
+<hr class="rule">
+
+<div class="content-wrap">
+
+  <!-- LEFT: FORM -->
+  <div>
+
+    <!-- Success state -->
+    <div class="success-card" id="success-card">
+      <p class="success-title">Letter <em>sealed.</em></p>
+      <p class="success-sub">It's safe in your vault. You'll be notified on delivery day — and so will we, so it goes out right on time.</p>
+      <a href="dashboard.html" class="btn-primary">View My Vault &rarr;</a>
+      <button class="btn-secondary" onclick="document.getElementById('success-card').classList.remove('show');document.getElementById('paper-form').style.display='';">Write Another</button>
+    </div>
+
+    <!-- Paper form -->
+    <div class="paper-form" id="paper-form">
+      <div class="paper-header">
+        <h2>Seal a Letter</h2>
+        <p>Stored securely — opened only on delivery day.</p>
+      </div>
+      <div class="paper-body">
+        <div class="form-row">
+          <label>Deliver To — email address</label>
+          <input type="email" id="f-recipient" placeholder="their@email.com or your own">
+        </div>
+        <div class="form-row">
+          <label>Send Date — when should this arrive?</label>
+          <input type="date" id="f-date">
+        </div>
+        <div class="form-row">
+          <label>Opening Line (optional)</label>
+          <input type="text" id="f-to" placeholder='e.g. "To me, ten years from now —"' maxlength="80">
+        </div>
+        <div class="form-row">
+          <label>Your Letter</label>
+          <textarea id="f-body" placeholder="Write whatever needs to be said. No lesson too small, no feeling too big."></textarea>
+        </div>
+        <div class="form-row">
+          <label>Sign Off (optional)</label>
+          <input type="text" id="f-sig" placeholder="— Your name, today's date" maxlength="80">
+        </div>
+      </div>
+      <div class="seal-row">
+        <div class="seal-info">
+          <strong>Encrypted in your vault.</strong><br>
+          Delivered to the inbox you choose, on the day you choose.
+        </div>
+        <button class="btn-seal" id="btn-seal">Seal &amp; Save &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: SIDEBAR -->
+  <aside class="sidebar reveal reveal-d1">
+
+    <div class="sidebar-panel">
+      <span class="s-label">Letters Remaining</span>
+      <div class="credits-value">—</div>
+      <div class="credits-sub">free uses left</div>
+      <button class="btn-upgrade">Upgrade — $1 / month</button>
+    </div>
+
+    <div class="sidebar-panel">
+      <span class="s-label">How It Works</span>
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text"><strong>Fill in the form</strong>Who gets the letter and when.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text"><strong>Hit Seal &amp; Save</strong>We lock it in your private vault.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text"><strong>On delivery day</strong>We send it — and notify you it went out.</div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<footer>
+  <span class="ft-brand"><em>Letters</em> Before Time</span>
+  <nav class="ft-links">
+    <a href="about.html">About</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="create-letter.html">Write</a>
+    <a href="settings.html">Settings</a>
+  </nav>
+  <span class="ft-copy">&copy; 2026 Letters Before Time. All rights reserved.</span>
+</footer>
+<script>
+
+  /* ─── Supabase client ───────────────────────────────────────── */
+  var SUPABASE_URL      = 'YOUR_SUPABASE_URL';       // ← replace
+  var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';  // ← replace
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var KO_FI_URL = 'https://ko-fi.com/YOUR_KO_FI_ID';
+  function upgradeKoFi() { window.open(KO_FI_URL, '_blank'); }
+  var upgradePayPal = upgradeKoFi;
+
+  async function init() {
+    var res = await sb.auth.getSession();
+    var session = res.data.session;
+    if (!session) { window.location.href = 'index.html'; return; }
+
+    var user = session.user;
+
+    // Fetch profile
+    var pRes = await sb.from('profiles').select('*').eq('id', user.id).single();
+    var profile = pRes.data || { free_uses_remaining: 5, subscribed: false };
+
+    // Update sidebar credits
+    var credVal = document.querySelector('.credits-value');
+    var credSub = document.querySelector('.credits-sub');
+    if (credVal) credVal.textContent = profile.subscribed ? '∞' : profile.free_uses_remaining;
+    if (credSub) credSub.textContent = profile.subscribed ? 'unlimited plan' : 'free letters left';
+
+    // Upgrade button
+    var btnUpg = document.querySelector('.btn-upgrade');
+    if (btnUpg) btnUpg.addEventListener('click', upgradeKoFi);
+
+    // Min date: tomorrow
+    var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    var dateEl = document.getElementById('f-date');
+    if (dateEl) dateEl.min = tomorrow.toISOString().split('T')[0];
+
+    // Sign out
+    document.querySelectorAll('.btn-nav-signout').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        await sb.auth.signOut();
+        window.location.href = 'index.html';
+      });
+    });
+
+    // Seal button
+    var btnSeal = document.getElementById('btn-seal');
+    if (btnSeal) {
+      btnSeal.addEventListener('click', async function () {
+        var recipient = (document.getElementById('f-recipient') || {}).value || '';
+        var sendDate  = (document.getElementById('f-date')      || {}).value || '';
+        var greeting  = (document.getElementById('f-to')        || {}).value || '';
+        var body      = (document.getElementById('f-body')      || {}).value || '';
+        var sig       = (document.getElementById('f-sig')       || {}).value || '';
+
+        recipient = recipient.trim();
+        sendDate  = sendDate.trim();
+        body      = body.trim();
+
+        if (!recipient) { alert('Please enter a recipient email address.'); return; }
+        if (!sendDate)  { alert('Please choose a delivery date.'); return; }
+        if (!body)      { alert('Please write your letter before sealing it.'); return; }
+
+        // Check free uses
+        if (!profile.subscribed && profile.free_uses_remaining <= 0) {
+          if (!confirm('You\'ve used all 5 free letters.\n\nUpgrade on Ko-fi for unlimited? (Opens in new tab, then come back.)')) return;
+          upgradeKoFi(); return;
+        }
+
+        btnSeal.innerHTML = '<span class="spinner"></span> Sealing…';
+        btnSeal.disabled  = true;
+
+        // Insert letter
+        var ins = await sb.from('letters').insert({
+          user_id:       user.id,
+          recipient_email: recipient,
+          send_date:     sendDate,
+          greeting:      greeting || null,
+          body:          body,
+          signature:     sig || null
+        });
+
+        if (ins.error) {
+          alert('Error saving letter: ' + ins.error.message);
+          btnSeal.innerHTML = 'Seal &amp; Save →';
+          btnSeal.disabled  = false;
+          return;
+        }
+
+        // Decrement free_uses_remaining if not subscribed
+        if (!profile.subscribed) {
+          await sb.from('profiles')
+            .update({ free_uses_remaining: Math.max(0, profile.free_uses_remaining - 1) })
+            .eq('id', user.id);
+          profile.free_uses_remaining = Math.max(0, profile.free_uses_remaining - 1);
+          if (credVal) credVal.textContent = profile.free_uses_remaining;
+        }
+
+        // Show success card
+        var successCard = document.getElementById('success-card');
+        var paperForm   = document.getElementById('paper-form');
+        if (successCard) successCard.classList.add('show');
+        if (paperForm)   paperForm.style.display = 'none';
+
+        // Reset form
+        ['f-recipient','f-date','f-to','f-body','f-sig'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+
+        btnSeal.innerHTML = 'Seal &amp; Save →';
+        btnSeal.disabled  = false;
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var nav = document.getElementById('nav');
+    window.addEventListener('scroll', function () {
+      nav.classList.toggle('scrolled', window.scrollY > 30);
+    }, { passive: true });
+
+    var hbgBtn    = document.getElementById('hbg-btn');
+    var mobileNav = document.getElementById('mobile-nav');
+    if (hbgBtn) hbgBtn.addEventListener('click', function () {
+      var open = mobileNav.classList.toggle('open');
+      hbgBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    var revEls = document.querySelectorAll('.reveal');
+    var revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    revEls.forEach(function (el) { revObs.observe(el); });
+
+    init();
+  });
+</script>
+</body>
+</html>

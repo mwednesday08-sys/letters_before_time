@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — Letters Before Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg:          #0d0b08;
+  --bg-lift:     #121009;
+  --border:      rgba(210, 185, 140, 0.1);
+  --border-md:   rgba(210, 185, 140, 0.2);
+  --gold:        #c8923a;
+  --gold-dim:    rgba(200, 146, 58, 0.5);
+  --cream:       #ede0c6;
+  --cream-dim:   rgba(237, 224, 198, 0.5);
+  --cream-faint: rgba(237, 224, 198, 0.1);
+  --ink:         #0d0b08;
+  --paper:       #f2ead4;
+  --paper-aged:  #e8dfc0;
+  --ink-on-paper:#2a1f0e;
+  --ink-faded:   #5a4a35;
+  --serif:       'Libre Baskerville', Georgia, serif;
+  --mono:        'Space Mono', 'Courier New', monospace;
+  --nav-h:       60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+
+/* GRAIN OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.1'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+}
+
+/* NAV */
+#nav {
+  height: var(--nav-h);
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center;
+  padding: 0 52px;
+  background: rgba(13, 11, 8, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+#nav.scrolled { background: rgba(10, 8, 6, 0.97); }
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 0.95rem; font-style: italic;
+  color: var(--cream); margin-right: auto;
+}
+.nav-logo strong { font-style: normal; color: var(--gold); font-weight: 700; }
+.nav-links { display: flex; align-items: center; }
+.nav-links a {
+  font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 6px 14px;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-links a.active { color: var(--gold); }
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.btn-nav-signout {
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); background: transparent;
+  border: 1px solid var(--border-md); padding: 7px 16px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-nav-signout:hover { color: var(--cream); border-color: var(--cream-dim); }
+.hbg {
+  display: none; flex-direction: column; gap: 5px;
+  background: transparent; border: none; padding: 4px;
+}
+.hbg span { display: block; width: 20px; height: 1.5px; background: var(--cream); }
+.mobile-nav {
+  display: none; flex-direction: column;
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 98;
+  background: rgba(10, 8, 6, 0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px 24px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav a {
+  font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cream-dim); padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-nav a:hover { color: var(--cream); }
+
+/* ANIMATIONS */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-overline { animation: fade-up 0.9s 0.05s ease both; }
+.page-title    { animation: fade-up 0.9s 0.15s ease both; }
+.page-sub      { animation: fade-up 0.9s 0.24s ease both; }
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* DIVIDER */
+.rule {
+  border: none; height: 1px; margin: 0;
+  background: linear-gradient(90deg, transparent, var(--border-md) 15%, var(--border-md) 85%, transparent);
+}
+
+/* PAGE HEADER */
+.page-header {
+  padding: 80px 52px 72px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.page-header-rules {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 40px 0;
+}
+.page-header-rules span {
+  display: block; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border) 20%, var(--border) 80%, transparent 100%);
+}
+.page-overline {
+  font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold);
+  display: inline-flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+}
+.page-overline::before, .page-overline::after {
+  content: ''; display: block; height: 1px;
+  width: 36px; background: var(--gold); opacity: 0.5;
+}
+.page-title {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 5vw, 4.8rem);
+  line-height: 1.06; letter-spacing: -0.015em;
+  color: var(--cream); margin-bottom: 20px;
+}
+.page-title em { font-style: italic; color: var(--gold); }
+.page-sub {
+  font-size: 0.82rem; line-height: 1.9;
+  color: var(--cream-dim); max-width: 420px; margin: 0 auto;
+}
+
+/* BREADCRUMB */
+.breadcrumb {
+  max-width: 720px; margin: 0 auto;
+  padding: 20px 52px 0;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.breadcrumb a { color: var(--gold); transition: opacity 0.15s; }
+.breadcrumb a:hover { opacity: 0.75; }
+.breadcrumb span { opacity: 0.4; }
+
+/* CONTENT */
+.content-wrap {
+  max-width: 720px; margin: 0 auto;
+  padding: 52px 52px 100px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+/* SETTINGS PANEL */
+.settings-panel {
+  background: var(--bg-lift);
+  border: 1px solid var(--border-md);
+}
+.panel-header {
+  padding: 24px 32px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-header h2 {
+  font-family: var(--serif); font-size: 1.1rem; font-weight: 700;
+  color: var(--cream); margin-bottom: 4px;
+}
+.panel-header p {
+  font-size: 0.72rem; letter-spacing: 0.04em; line-height: 1.7;
+  color: var(--cream-dim);
+}
+.panel-body {
+  padding: 28px 32px;
+}
+
+/* FORM ROWS */
+.form-row { margin-bottom: 22px; }
+.form-row:last-child { margin-bottom: 0; }
+.form-row label {
+  display: block;
+  font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 10px;
+}
+.form-row input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-md);
+  color: var(--cream);
+  font-family: var(--mono); font-size: 0.88rem;
+  padding: 10px 4px;
+  transition: border-bottom-color 0.15s;
+  outline: none;
+}
+.form-row input:focus { border-bottom-color: var(--gold); }
+.form-row input::placeholder { color: rgba(237, 224, 198, 0.2); }
+
+/* SUBSCRIPTION STATUS */
+.sub-row {
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; margin-bottom: 24px;
+}
+.sub-badge {
+  font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 8px 16px;
+  border: 1px solid var(--border-md);
+  color: var(--cream-dim);
+}
+.sub-badge.active {
+  border-color: rgba(200, 146, 58, 0.4);
+  color: var(--gold);
+}
+.sub-detail {
+  font-size: 0.72rem; color: var(--cream-dim); line-height: 1.7;
+}
+.free-line {
+  font-size: 0.7rem; letter-spacing: 0.06em;
+  color: var(--cream-dim); margin-top: 16px;
+}
+.free-line strong { color: var(--gold); }
+
+/* BUTTONS */
+.btn-action {
+  font-family: var(--mono);
+  font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+  background: transparent; padding: 12px 24px;
+  transition: color 0.15s, border-color 0.15s, transform 0.15s, opacity 0.15s;
+}
+.btn-action:hover { transform: translateY(-2px); }
+.btn-action:active { transform: translateY(0); }
+.btn-action:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.btn-gold {
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+}
+.btn-gold:hover { border-color: var(--gold); }
+
+.btn-cream {
+  color: var(--cream);
+  border: 1px solid var(--border-md);
+}
+.btn-cream:hover { border-color: var(--cream-dim); }
+
+.btn-danger {
+  color: rgba(220, 100, 100, 0.85);
+  border: 1px solid rgba(220, 100, 100, 0.3);
+}
+.btn-danger:hover { border-color: rgba(220, 100, 100, 0.7); }
+
+/* SPINNER */
+.spinner {
+  display: inline-block; width: 12px; height: 12px;
+  border: 1.5px solid rgba(200, 146, 58, 0.3);
+  border-top-color: var(--gold); border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 32px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-lift);
+  border: 1px solid var(--border-md);
+  color: var(--cream);
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em;
+  padding: 14px 28px;
+  z-index: 1000; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s; white-space: nowrap;
+}
+.toast.error { border-color: rgba(220, 100, 100, 0.4); color: rgba(220, 120, 120, 0.9); }
+.toast.show { opacity: 1; }
+
+/* FOOTER */
+footer {
+  padding: 36px 52px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.ft-brand {
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.88rem; color: var(--cream-dim);
+}
+.ft-links { display: flex; gap: 24px; }
+.ft-links a {
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); transition: color 0.15s;
+}
+.ft-links a:hover { color: var(--cream); }
+.ft-copy {
+  width: 100%;
+  font-size: 0.58rem; letter-spacing: 0.06em;
+  color: rgba(237, 224, 198, 0.18);
+}
+
+/* RESPONSIVE */
+@media (max-width: 720px) {
+  #nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .hbg { display: flex; }
+  .breadcrumb { padding: 16px 24px 0; }
+  .page-header { padding: 60px 24px 56px; }
+  .content-wrap { padding: 36px 24px 80px; }
+  .panel-header, .panel-body { padding-left: 24px; padding-right: 24px; }
+  footer { padding: 28px 24px; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- SECTION: Sticky navigation bar -->
+<nav id="nav">
+  <a class="nav-logo" href="index.html"><strong>Letters</strong> Before Time</a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="create-letter.html">Write</a>
+    <a href="about.html">About</a>
+    <a href="settings.html" class="active">Settings</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-nav-signout" id="btn-signout">Sign Out</button>
+    <button class="hbg" id="hbg-btn" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a href="dashboard.html">Dashboard</a>
+  <a href="create-letter.html">Write a Letter</a>
+  <a href="about.html">About</a>
+  <a href="settings.html">Settings</a>
+</div>
+
+<div class="breadcrumb">
+  <a href="index.html">Home</a>
+  <span>›</span>
+  <a href="dashboard.html">Dashboard</a>
+  <span>›</span>
+  <span>Settings</span>
+</div>
+
+<header class="page-header">
+  <div class="page-header-rules">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="page-overline">Account</div>
+  <h1 class="page-title">Your <em>Settings</em></h1>
+  <p class="page-sub">Manage your email, password, and subscription.</p>
+</header>
+
+<hr class="rule">
+
+<div class="content-wrap">
+
+  <!-- SUBSCRIPTION -->
+  <div class="settings-panel reveal">
+    <div class="panel-header">
+      <h2>Subscription</h2>
+      <p>Your current plan and billing status.</p>
+    </div>
+    <div class="panel-body">
+      <div class="sub-row">
+        <span class="sub-badge" id="sub-badge">Loading…</span>
+        <span class="sub-detail" id="sub-detail"></span>
+      </div>
+      <button class="btn-action btn-gold" id="btn-upgrade" onclick="upgradePayPal()">Upgrade — $1 / month</button>
+      <div class="free-line">Free letters remaining: <strong id="free-count">—</strong></div>
+    </div>
+  </div>
+
+  <!-- UPDATE EMAIL -->
+  <div class="settings-panel reveal">
+    <div class="panel-header">
+      <h2>Update Email</h2>
+      <p>We'll send a confirmation to your new address before switching.</p>
+    </div>
+    <div class="panel-body">
+      <div class="form-row">
+        <label for="new-email">New Email Address</label>
+        <input type="email" id="new-email" placeholder="new@example.com" autocomplete="email">
+      </div>
+      <button class="btn-action btn-cream" id="btn-update-email">Update Email</button>
+    </div>
+  </div>
+
+  <!-- UPDATE PASSWORD -->
+  <div class="settings-panel reveal">
+    <div class="panel-header">
+      <h2>Update Password</h2>
+      <p>Choose a new password. You'll stay signed in.</p>
+    </div>
+    <div class="panel-body">
+      <div class="form-row">
+        <label for="new-pass">New Password</label>
+        <input type="password" id="new-pass" placeholder="Min 6 characters" autocomplete="new-password">
+      </div>
+      <div class="form-row">
+        <label for="new-pass2">Confirm New Password</label>
+        <input type="password" id="new-pass2" placeholder="Same as above" autocomplete="new-password">
+      </div>
+      <button class="btn-action btn-cream" id="btn-update-pass">Update Password</button>
+    </div>
+  </div>
+
+  <!-- SIGN OUT EVERYWHERE -->
+  <div class="settings-panel reveal">
+    <div class="panel-header">
+      <h2>Sign Out Everywhere</h2>
+      <p>Signs you out of all sessions on all devices.</p>
+    </div>
+    <div class="panel-body">
+      <button class="btn-action btn-danger" id="btn-signout-all">Sign Out All Sessions</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span class="ft-brand"><em>Letters</em> Before Time</span>
+  <nav class="ft-links">
+    <a href="about.html">About</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="create-letter.html">Write</a>
+    <a href="settings.html">Settings</a>
+  </nav>
+  <span class="ft-copy">&copy; 2026 Letters Before Time. All rights reserved.</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script>
+
+  /* ─── Supabase client ───────────────────────────────────────── */
+  var SUPABASE_URL      = 'YOUR_SUPABASE_URL';       // ← replace
+  var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';  // ← replace
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var KO_FI_URL = 'https://ko-fi.com/YOUR_KO_FI_ID';
+  function upgradePayPal() { window.open(KO_FI_URL, '_blank'); }
+
+  function toast(msg, type, dur) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (type === 'err' ? ' error' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, dur || 3500);
+  }
+
+  async function init() {
+    var res = await sb.auth.getSession();
+    var session = res.data.session;
+    if (!session) { window.location.href = 'index.html'; return; }
+
+    var user = session.user;
+
+    // Pre-fill email placeholder
+    var newEmailEl = document.getElementById('new-email');
+    if (newEmailEl) newEmailEl.placeholder = user.email || 'new@example.com';
+
+    // Fetch profile
+    var pRes = await sb.from('profiles').select('*').eq('id', user.id).single();
+    var profile = pRes.data || { free_uses_remaining: 5, subscribed: false, subscription_expires_at: null };
+
+    // Render subscription status
+    var badge  = document.getElementById('sub-badge');
+    var detail = document.getElementById('sub-detail');
+    var btnUpg = document.getElementById('btn-upgrade');
+
+    if (profile.subscribed) {
+      if (badge)  { badge.textContent = 'Active Subscription'; badge.classList.add('active'); }
+      var exp = profile.subscription_expires_at
+        ? new Date(profile.subscription_expires_at).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' })
+        : null;
+      if (detail) detail.textContent = exp ? 'Active through ' + exp : 'Unlimited letters included';
+      if (btnUpg) btnUpg.style.display = 'none';
+    } else {
+      if (badge)  badge.textContent  = 'Free Plan';
+      if (detail) detail.textContent = 'Unlimited letters for $1/month via Ko-fi';
+    }
+
+    var freeCount = document.getElementById('free-count');
+    if (freeCount) freeCount.textContent = profile.subscribed ? '∞' : (profile.free_uses_remaining + ' of 5');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var nav = document.getElementById('nav');
+    window.addEventListener('scroll', function () {
+      nav.classList.toggle('scrolled', window.scrollY > 30);
+    }, { passive: true });
+
+    var hbgBtn    = document.getElementById('hbg-btn');
+    var mobileNav = document.getElementById('mobile-nav');
+    if (hbgBtn) hbgBtn.addEventListener('click', function () {
+      var open = mobileNav.classList.toggle('open');
+      hbgBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    var revEls = document.querySelectorAll('.reveal');
+    var revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    revEls.forEach(function (el) { revObs.observe(el); });
+
+    // Sign out nav
+    document.querySelectorAll('.btn-nav-signout').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        await sb.auth.signOut(); window.location.href = 'index.html';
+      });
+    });
+
+    // Update email
+    var btnUpdateEmail = document.getElementById('btn-update-email');
+    if (btnUpdateEmail) {
+      btnUpdateEmail.addEventListener('click', async function () {
+        var newEmailEl = document.getElementById('new-email');
+        var newEmail = newEmailEl ? newEmailEl.value.trim() : '';
+        if (!newEmail) { toast('Please enter a new email address.', 'err'); return; }
+        btnUpdateEmail.disabled = true;
+        btnUpdateEmail.textContent = 'Sending…';
+        var r = await sb.auth.updateUser({ email: newEmail });
+        btnUpdateEmail.disabled = false;
+        btnUpdateEmail.textContent = 'Update Email';
+        if (r.error) { toast(r.error.message, 'err'); return; }
+        toast('Confirmation sent — check both inboxes to complete the change.', 'ok', 6000);
+        if (newEmailEl) newEmailEl.value = '';
+      });
+    }
+
+    // Update password
+    var btnUpdatePass = document.getElementById('btn-update-pass');
+    if (btnUpdatePass) {
+      btnUpdatePass.addEventListener('click', async function () {
+        var pass  = (document.getElementById('new-pass')  || {}).value || '';
+        var pass2 = (document.getElementById('new-pass2') || {}).value || '';
+        if (!pass)           { toast('Please enter a new password.', 'err'); return; }
+        if (pass !== pass2)  { toast('Passwords do not match.', 'err'); return; }
+        if (pass.length < 6) { toast('Password must be at least 6 characters.', 'err'); return; }
+        btnUpdatePass.disabled = true;
+        btnUpdatePass.textContent = 'Updating…';
+        var r = await sb.auth.updateUser({ password: pass });
+        btnUpdatePass.disabled = false;
+        btnUpdatePass.textContent = 'Update Password';
+        if (r.error) { toast(r.error.message, 'err'); return; }
+        toast('Password updated successfully.');
+        var p1 = document.getElementById('new-pass');
+        var p2 = document.getElementById('new-pass2');
+        if (p1) p1.value = '';
+        if (p2) p2.value = '';
+      });
+    }
+
+    // Sign out all sessions
+    var btnSignoutAll = document.getElementById('btn-signout-all');
+    if (btnSignoutAll) {
+      btnSignoutAll.addEventListener('click', async function () {
+        if (!confirm('Sign out of all sessions on all devices?')) return;
+        await sb.auth.signOut({ scope: 'global' });
+        window.location.href = 'index.html';
+      });
+    }
+
+    init();
+  });
+</script>
+</body>
+</html>
